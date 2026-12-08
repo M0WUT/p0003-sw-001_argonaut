@@ -32,7 +32,11 @@ from argonaut.gui.dialog import (
     get_user_choice,
     show_info,
 )
-from argonaut.creator.project_creator import ProjectCreator, regenerate_project_readme
+from argonaut.creator.project_creator import (
+    ProjectCreator,
+    regenerate_project_gitignore,
+    regenerate_project_readme,
+)
 from argonaut.creator.creator import Creator, generate_folder_name
 from argonaut.config.config import PROJECT_JSON_PATH
 
@@ -110,12 +114,12 @@ class DocumentCreator(Creator):
 
             git_commit_and_push(temp_path, "Created")
 
-            # Modify the temp copy from the tracker rather than the desired local copy
-            git_add_submodule(
-                self.project_root_local_path,
-                new_document_relative_path,
-                f"https://github.com/{self.project_repo_owner}/{self.repo_name}.git",
-            )
+            # # Modify the temp copy from the tracker rather than the desired local copy
+            # git_add_submodule(
+            #     self.project_root_local_path,
+            #     new_document_relative_path,
+            #     f"https://github.com/{self.project_repo_owner}/{self.repo_name}.git",
+            # )
 
         else:
             # Just a subfolder in current directory
@@ -132,13 +136,15 @@ class DocumentCreator(Creator):
 
         self.tracker.update(self.reference, tracker_info)
         regenerate_project_readme(self.project_root_local_path)
+        regenerate_project_gitignore(self.project_root_local_path)
         git_commit_and_push(self.project_root_local_path, f"Added {self.reference}")
 
-        if self.document_type.separate_repo:
-            git_pull_including_submodules(local_live_path)
-            git_checkout(local_live_path / new_document_relative_path, "main")
-        else:
-            git_pull(local_live_path)
+        # if self.document_type.separate_repo:
+        #     # git_pull_including_submodules(local_live_path)
+        #     git_pull(local_live_path)
+        #     git_checkout(local_live_path / new_document_relative_path, "main")
+        # else:
+        git_pull(local_live_path)
 
         show_info(f"Successfully created {self.reference}", "Success")
 

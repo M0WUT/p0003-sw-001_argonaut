@@ -19,17 +19,14 @@ def init_minimal_folder(
     document_description: str,
 ) -> dict[str, str]:
 
-    # SW folders are separate repos but with no template
-    # provided
-
     # Add README
     readme_path = local_path / "README.md"
     with open(readme_path, "w+") as readme_file:
         readme_file.write(f"# {document_reference} - {document_name}\n")
         readme_file.write(f"{document_description}\n")
 
-    return {
-        "name": document_name,
-        "description": document_description,
-        "url": generate_github_repo_url(repo_owner, repo_name),
-    }
+    url = generate_github_repo_url(repo_owner, repo_name)
+    if document_type.separate_repo is False:
+        url += f"/tree/main/{document_type.relative_path}/{document_reference}_{document_name.title().replace(' ', '')}"
+
+    return {"name": document_name, "description": document_description, "url": url}

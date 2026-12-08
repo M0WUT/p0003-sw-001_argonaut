@@ -3,3 +3,4 @@ __pycache__
 repo_secrets.py
 .venv
 .vscode
+scratchpad.py

@@ -65,9 +65,10 @@ class ProjectCreator(Creator):
 
         self.add_basic_project_json()
 
-        self.add_workflow_yaml()
+        # self.add_workflow_yaml()
 
         regenerate_project_readme(self.local_clone_path)
+        regenerate_project_gitignore(self.local_clone_path)
         git_commit_and_push(self.local_clone_path, "added README")
         self.logger.info("Added README")
 
@@ -178,3 +179,11 @@ def regenerate_project_readme(local_project_root: Path):
                         )
             except KeyError:
                 pass
+
+
+def regenerate_project_gitignore(local_project_root: Path):
+    with open(local_project_root / ".gitignore", "w+") as gitignore_file:
+        for doc_type in SUPPORTED_DOCUMENT_TYPES:
+            if doc_type.separate_repo:
+                gitignore_file.write(f"{doc_type.relative_path}\n")
+        gitignore_file.write("**/.venv\n")

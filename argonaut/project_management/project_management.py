@@ -4,6 +4,7 @@ import multiprocessing as mp
 from git import Optional
 
 from argonaut.config.config import (
+    DEFAULT_PROJECT_DIRECTORY,
     PROJECT_JSON_PATH,
     PROJECT_TRACKER_JSON_PATH,
     PROJECT_TRACKER_REPO_NAME,
@@ -12,7 +13,14 @@ from argonaut.config.config import (
 from argonaut.document_types.supported_document_types import (
     get_document_type_from_abbreviation,
 )
-from argonaut.gui.dialog import get_folder_input, show_error, show_info, show_warning
+from argonaut.gui.dialog import (
+    ask_question,
+    get_folder_input,
+    get_user_choice,
+    show_error,
+    show_info,
+    show_warning,
+)
 from argonaut.misc.git import (
     get_git_info,
     get_repo_owner_name_from_url,
@@ -139,9 +147,16 @@ def update_all_projects():
         PROJECT_TRACKER_REPO_NAME,
         PROJECT_TRACKER_JSON_PATH,
     ) as tracker:
-        root_path = get_folder_input(
-            "Please select folder where projects will be checked out to"
-        )
+
+        if ask_question(
+            f"Use default project directory ({DEFAULT_PROJECT_DIRECTORY})?",
+            "Update default directory?",
+        ):
+            root_path = DEFAULT_PROJECT_DIRECTORY
+        else:
+            root_path = get_folder_input(
+                "Please select folder where projects will be checked out to"
+            )
         queue = mp.Queue()
         processes = [
             mp.Process(
